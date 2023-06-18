@@ -1,5 +1,7 @@
 # energytrace-util – MSP430 EnergyTrace CLI
 
+This is a fork of [energytrace-util by Lukas K. / carrotIndustries](https://github.com/carrotIndustries/energytrace-util).
+
 Some MSP430 launchpads such as the [MSP430FR4133
 LaunchPad](http://www.ti.com/tool/msp-exp430fr4133) include the so-called
 "EnergyTrace™ technology". It consists of a software-controlled DC-DC converter
