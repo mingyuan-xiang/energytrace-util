@@ -18,7 +18,8 @@ command line.
 ## Usage
 
 ```
-energytrace <timeout in seconds>
+energytrace <timeout in seconds> [port]
+energytrace --list
 ```
 
 If timeout is **0**, run indefinitely. In any case, measurements can be
@@ -26,6 +27,17 @@ terminated gracefully by sending SIGTERM or SIGINT to **energytrace**
 (i.e., by pressing Ctrl+C).
 
 Measurement data is written to stdout.
+
+`port` picks the FET to measure. It defaults to `TIUSB`, the first FET the
+MSP430 library finds. `--list` prints the FETs the library sees, one per line
+(index, name, `free` or `in-use`). Pass a name exactly as `--list` prints it,
+e.g. `usbmodem14101` on macOS; a `/dev/cu.*` path or an unknown name fails at
+`MSP430_Initialize` and nothing is measured. With one port per process,
+several boards can be measured at the same time.
+
+`analyze.py` integrates a capture of a duty-cycled program (a compute burst,
+then sleep, repeated): energy per burst minus the sleep floor, burst length,
+period and timestamp health. See `analyze.py --help`.
 
 # Output Format
 

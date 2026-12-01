@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdbool.h>
 #include <inttypes.h>
 #include <assert.h>
@@ -39,7 +40,30 @@ void error_cb(void* pContext, const char* pszErrorText) {
 }
 
 void usage(char *a0) {
-	printf("usage: %s <measurement duration in seconds>\n", a0);
+	printf("usage: %s <measurement duration in seconds> [port]\n", a0);
+	printf("       %s --list\n", a0);
+	printf("port: a FET name from --list (default TIUSB, the first FET found)\n");
+}
+
+// Print the FETs libmsp430 sees, one per line: index, name, free|in-use.
+int list_fets(void) {
+	int32_t n = 0;
+	STATUS_T status = MSP430_GetNumberOfUsbIfs(&n);
+	printf("#MSP430_GetNumberOfUsbIfs() returns %d, %d FET(s)\n", status, n);
+	if(status != STATUS_OK) {
+		return 1;
+	}
+	for(int32_t i = 0; i < n; i++) {
+		char *name = NULL;
+		int32_t in_use = 0;
+		status = MSP430_GetNameOfUsbIf(i, &name, &in_use);
+		if(status != STATUS_OK) {
+			printf("#MSP430_GetNameOfUsbIf(%d) returns %d\n", i, status);
+			return 1;
+		}
+		printf("%d %s %s\n", i, name, in_use ? "in-use" : "free");
+	}
+	return 0;
 }
 
 void handle_signal(int signo)
@@ -48,7 +72,10 @@ void handle_signal(int signo)
 }
 
 int main(int argc, char *argv[]) {
-	if(argc<2) {
+	if(argc == 2 && strcmp(argv[1], "--list") == 0) {
+		return list_fets();
+	}
+	if(argc < 2 || argc > 3) {
 		usage(argv[0]);
 		return 1;
 	}
@@ -78,7 +105,7 @@ int main(int argc, char *argv[]) {
 	int  version;
 	long  vcc = 3300;
 	union DEVICE_T device;
-	portNumber = "TIUSB";
+	portNumber = argc > 2 ? argv[2] : "TIUSB";
 	
 	printf("#Initializing the interface: ");
 	status = MSP430_Initialize(portNumber, &version);
